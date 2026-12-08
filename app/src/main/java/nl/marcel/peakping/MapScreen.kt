@@ -31,7 +31,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import java.io.File
 import org.osmdroid.config.Configuration
+import org.osmdroid.tileprovider.MapTileProviderBasic
+import org.osmdroid.tileprovider.util.SimpleRegisterReceiver
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory
 import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.MapView
@@ -54,12 +57,27 @@ fun MapScreen(
         Configuration.getInstance().apply {
             load(context, context.getSharedPreferences("osmdroid", Context.MODE_PRIVATE))
             userAgentValue = context.packageName
+            // Keep the tile cache in app-private storage instead of letting osmdroid
+            // probe external storage, which can fail in container environments
+            // (e.g. SailfishOS Android App Support).
+            osmdroidBasePath  = File(context.filesDir, "osmdroid")
+            osmdroidTileCache = File(context.cacheDir, "osmdroid/tiles")
         }
     }
 
     val mapView = remember {
-        MapView(context).apply {
-            setTileSource(TileSourceFactory.MAPNIK)
+        // Pass a null network-availability check: osmdroid's default relies on the
+        // deprecated getActiveNetworkInfo(), which reports "offline" on some
+        // environments with working internet (e.g. SailfishOS Android App Support),
+        // causing it to never download tiles. Failed downloads are retried anyway.
+        val tileProvider = MapTileProviderBasic(
+            SimpleRegisterReceiver(context),
+            null,
+            TileSourceFactory.MAPNIK,
+            context,
+            null,
+        )
+        MapView(context, tileProvider).apply {
             setMultiTouchControls(true)
             setBuiltInZoomControls(false)
             isHorizontalMapRepetitionEnabled = true

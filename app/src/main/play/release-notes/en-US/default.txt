@@ -1,2 +1,1 @@
-• Behind-the-scenes improvements to prepare PeakPing for F-Droid
-No changes to how the app works.
+• Fixed the map staying blank on devices that wrongly report having no internet connection (e.g. SailfishOS)

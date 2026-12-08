@@ -2,10 +2,13 @@
 
 All notable changes to PeakPing are documented in this file.
 
-## [Unreleased]
+## [1.8.2] — 2026-12-08
 
 ### Changed
 - Development: release tags must now be exactly `v<versionName>` with a three-part version (e.g. `v1.9.0`), so F-Droid can find the matching GitHub APK for reproducible builds
+
+### Fixed
+- Map tiles not loading in environments that wrongly report no network connection (e.g. SailfishOS Android App Support); the map's tile cache now lives in app-private storage
 
 ---
 
