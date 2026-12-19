@@ -1,1 +1,2 @@
-• Fixed the map staying blank on devices that wrongly report having no internet connection (e.g. SailfishOS)
+• New: automatic backup. Keep your saved locations in a file you choose, so they survive uninstalling the app. Turn it on in Settings > Backup
+• The map now follows the dark theme

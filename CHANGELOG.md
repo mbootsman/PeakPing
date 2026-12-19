@@ -2,7 +2,7 @@
 
 All notable changes to PeakPing are documented in this file.
 
-## [1.8.2] — 2026-12-08
+## [1.9.0] — 2026-12-19
 
 ### Added
 - Settings: automatic backup of saved locations to a file you choose. The file is updated on every change, survives uninstalling the app, and restores your locations when you select it again after reinstalling
@@ -11,6 +11,12 @@ All notable changes to PeakPing are documented in this file.
 ### Changed
 - Map: the map tiles now follow the app's dark theme (darkened while keeping water, parks and roads recognisable)
 - Development: upgraded Android Gradle Plugin to 9.5.1 and Gradle to 9.6.0
+
+---
+
+## [1.8.2] — 2026-12-08
+
+### Changed
 - Development: release tags must now be exactly `v<versionName>` with a three-part version (e.g. `v1.9.0`), so F-Droid can find the matching GitHub APK for reproducible builds
 
 ### Fixed
