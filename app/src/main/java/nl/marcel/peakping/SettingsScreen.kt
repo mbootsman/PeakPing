@@ -26,6 +26,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Slider
@@ -43,6 +44,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import java.text.DateFormat
+import java.util.Date
 import kotlin.math.roundToInt
 
 @Composable
@@ -58,6 +61,9 @@ fun SettingsScreen(
     hasBarometer: Boolean,
     floatingWindowEnabled: Boolean,
     onFloatingWindowToggle: (Boolean) -> Unit,
+    backupStatus: BackupStatus,
+    onBackupToggle: (Boolean) -> Unit,
+    onBackupFileClick: () -> Unit,
     colors: AppColors,
     onBack: () -> Unit,
 ) {
@@ -279,6 +285,82 @@ fun SettingsScreen(
             color = colors.dimText,
             modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 8.dp)
         )
+
+        // ── Backup section ────────────────────────────────────────────────────
+        Text(
+            text = "BACKUP",
+            fontSize = 10.sp,
+            fontFamily = FontFamily.SansSerif,
+            fontWeight = FontWeight.Bold,
+            color = colors.dimAccent,
+            modifier = Modifier.padding(start = 24.dp, top = 24.dp, bottom = 8.dp)
+        )
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable { onBackupToggle(!backupStatus.enabled) }
+                .padding(horizontal = 24.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = "Back up saved locations",
+                    fontSize = 15.sp,
+                    fontFamily = FontFamily.SansSerif,
+                    color = colors.text
+                )
+                Text(
+                    text = "Keeps a copy in a file that stays if you uninstall the app",
+                    fontSize = 12.sp,
+                    fontFamily = FontFamily.SansSerif,
+                    color = colors.dimText
+                )
+            }
+            Switch(
+                checked = backupStatus.enabled,
+                onCheckedChange = onBackupToggle,
+                colors = SwitchDefaults.colors(
+                    checkedThumbColor = AccentGreen,
+                    checkedTrackColor = AccentGreen.copy(alpha = 0.4f),
+                    uncheckedThumbColor = colors.dimText,
+                    uncheckedTrackColor = colors.dimText.copy(alpha = 0.3f),
+                )
+            )
+        }
+
+        if (backupStatus.enabled) {
+            val lastBackup = if (backupStatus.lastSuccess == 0L) "never" else
+                DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT)
+                    .format(Date(backupStatus.lastSuccess))
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(onClick = onBackupFileClick)
+                    .padding(horizontal = 24.dp, vertical = 8.dp)
+            ) {
+                Text(
+                    text = backupStatus.fileName,
+                    fontSize = 15.sp,
+                    fontFamily = FontFamily.SansSerif,
+                    color = colors.text
+                )
+                if (backupStatus.failed) {
+                    Text(
+                        text = "Backup isn't working. Tap to choose the file again.",
+                        fontSize = 12.sp,
+                        fontFamily = FontFamily.SansSerif,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
+                Text(
+                    text = "Last backup: $lastBackup" + if (backupStatus.failed) "" else " · Tap to change file",
+                    fontSize = 12.sp,
+                    fontFamily = FontFamily.SansSerif,
+                    color = colors.dimText
+                )
+            }
+        }
 
         // ── About ─────────────────────────────────────────────────────────────
         val context = LocalContext.current

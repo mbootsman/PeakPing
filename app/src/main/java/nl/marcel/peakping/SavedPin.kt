@@ -29,7 +29,10 @@ internal fun List<SavedPin>.toJson(): String {
     return array.toString()
 }
 
-internal fun pinsFromJson(json: String): List<SavedPin> = try {
+internal fun pinsFromJson(json: String): List<SavedPin> = pinsFromJsonOrNull(json) ?: emptyList()
+
+/** Like [pinsFromJson], but null for invalid data, so it can be told apart from an empty list. */
+internal fun pinsFromJsonOrNull(json: String): List<SavedPin>? = try {
     val array = JSONArray(json)
     (0 until array.length()).map { i ->
         val o = array.getJSONObject(i)
@@ -43,4 +46,4 @@ internal fun pinsFromJson(json: String): List<SavedPin> = try {
             savedAt      = o.getLong("savedAt"),
         )
     }
-} catch (_: Exception) { emptyList() }
+} catch (_: Exception) { null }

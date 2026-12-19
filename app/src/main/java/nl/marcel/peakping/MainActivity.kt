@@ -14,6 +14,7 @@ class MainActivity : ComponentActivity() {
             PeakPingTheme(darkTheme = true, dynamicColor = false) {
                 val elevationViewModel: ElevationViewModel = viewModel()
                 ElevationScreen(viewModel = elevationViewModel)
+                BackupOverlay(viewModel = elevationViewModel)
             }
         }
     }

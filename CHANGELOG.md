@@ -4,6 +4,10 @@ All notable changes to PeakPing are documented in this file.
 
 ## [Unreleased]
 
+### Added
+- Settings: automatic backup of saved locations to a file you choose. The file is updated on every change, survives uninstalling the app, and restores your locations when you select it again after reinstalling
+- Saving a location while automatic backup is off shows a message about the feature, with a shortcut to set it up and a "Don't show again" option
+
 ### Changed
 - Map: the map tiles now follow the app's dark theme (darkened while keeping water, parks and roads recognisable)
 - Development: upgraded Android Gradle Plugin to 9.5.1 and Gradle to 9.6.0

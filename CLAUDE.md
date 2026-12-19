@@ -27,6 +27,8 @@ PeakPing is an Android app that displays real-time GPS elevation and accuracy da
 | `app/src/main/java/nl/marcel/peakping/MapScreen.kt` | Map view of current position/track |
 | `app/src/main/java/nl/marcel/peakping/SavedLocationsScreen.kt` | List/manage saved pins, JSON export/import via share sheet and file picker |
 | `app/src/main/java/nl/marcel/peakping/SavedPin.kt` | Data class for a saved location pin |
+| `app/src/main/java/nl/marcel/peakping/PinBackup.kt` | Process-wide singleton writing saved pins to a user-chosen file (Storage Access Framework) |
+| `app/src/main/java/nl/marcel/peakping/BackupUi.kt` | Backup setup dialog, file pickers and on-screen notices, overlaid on every screen |
 | `app/src/main/java/nl/marcel/peakping/SettingsScreen.kt` | App settings, incl. floating-window toggle |
 | `app/src/main/java/nl/marcel/peakping/FloatingWindowService.kt` | Foreground service: draggable system-overlay window showing live altitude over other apps |
 | `app/src/main/java/nl/marcel/peakping/OverlayController.kt` | Shared start/stop/permission-request logic for the floating overlay, reused by Compose UI, the QS tile, and the shortcut |
@@ -84,6 +86,7 @@ Release steps: bump `versionCode`/`versionName` → rename `[Unreleased]` in `CH
 - The overlay can also be toggled without opening the app via a Quick Settings tile (`OverlayTileService`) or a static app shortcut (`OverlayShortcutActivity`, declared in `res/xml/shortcuts.xml`); both route start/stop/permission-request logic through `OverlayController` so there's one source of truth
 - `FloatingWindowService` is `foregroundServiceType="location"`, which Android only allows starting from a foreground/Activity caller — `OverlayTileService.onClick()` cannot start it directly and must launch `OverlayShortcutActivity` (via `startActivityAndCollapse`) to do so; stopping has no such restriction and is called directly from the tile
 - Saved locations export/import uses a `FileProvider` (`app/src/main/res/xml/file_paths.xml`) to share/read `peakping_locations.json`
+- Automatic backup (`PinBackup`) rewrites the chosen document on every pin change, so it needs no storage permission, only a persisted URI grant. Android drops that grant on uninstall, so the user re-selects the file after reinstalling; `ElevationViewModel.enableBackup()` must always read and merge the file before the first write, or an empty install would wipe the backup. All pin changes must go through `ElevationViewModel.updatePins()`
 - Settings support Metric/Imperial units, Dark/Light/System theme, and a bottom-bar icon-label toggle, all persisted via `SharedPreferences`
 
 ## Changelog

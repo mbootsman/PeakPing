@@ -461,6 +461,7 @@ fun ElevationScreen(viewModel: ElevationViewModel) {
     val savedPins by viewModel.savedPins.collectAsState()
     val showLabels by viewModel.showLabels.collectAsState()
     val updateInterval by viewModel.updateInterval.collectAsState()
+    val backupStatus by viewModel.backupStatus.collectAsState()
     var showSettings by remember { mutableStateOf(false) }
     var showSaved    by remember { mutableStateOf(false) }
     var showMap      by remember { mutableStateOf(false) }
@@ -532,6 +533,9 @@ fun ElevationScreen(viewModel: ElevationViewModel) {
             hasBarometer = viewModel.hasBarometer,
             floatingWindowEnabled = floatingWindowEnabled,
             onFloatingWindowToggle = onFloatingWindowToggle,
+            backupStatus = backupStatus,
+            onBackupToggle = { if (it) viewModel.requestBackupSetup() else viewModel.disableBackup() },
+            onBackupFileClick = { viewModel.requestBackupSetup() },
             colors = colors,
             onBack = { showSettings = false }
         )
