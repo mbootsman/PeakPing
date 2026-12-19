@@ -560,6 +560,7 @@ fun ElevationScreen(viewModel: ElevationViewModel) {
             savedPins = savedPins,
             unitSystem = unitSystem,
             colors = colors,
+            isDark = isDark,
             onBack = { showMap = false }
         )
         return

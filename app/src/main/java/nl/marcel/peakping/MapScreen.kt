@@ -2,6 +2,8 @@ package nl.marcel.peakping
 
 import android.content.Context
 import android.graphics.Canvas
+import android.graphics.ColorMatrix
+import android.graphics.ColorMatrixColorFilter
 import android.graphics.Color as AndroidColor
 import android.graphics.Paint
 import androidx.activity.compose.BackHandler
@@ -36,6 +38,7 @@ import org.osmdroid.tileprovider.tilesource.TileSourceFactory
 import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.Marker
+import org.osmdroid.views.overlay.TilesOverlay
 import org.osmdroid.views.overlay.infowindow.BasicInfoWindow
 
 @Composable
@@ -44,6 +47,7 @@ fun MapScreen(
     savedPins: List<SavedPin>,
     unitSystem: UnitSystem,
     colors: AppColors,
+    isDark: Boolean,
     onBack: () -> Unit,
 ) {
     BackHandler(onBack = onBack)
@@ -115,6 +119,8 @@ fun MapScreen(
         onDispose { mapView.onDetach() }
     }
 
+    applyMapTheme(mapView.overlayManager.tilesOverlay, isDark)
+
     Box(modifier = Modifier.fillMaxSize()) {
         AndroidView(
             factory = { mapView },
@@ -155,6 +161,44 @@ private fun MapControlButton(onClick: () -> Unit, colors: AppColors, content: @C
             .background(colors.bg.copy(alpha = 0.85f))
     ) {
         content()
+    }
+}
+
+/**
+ * Dark mode for the OSM tiles: inverts brightness, then rotates hue by 180° so
+ * colours keep their meaning (water stays blue, parks stay green) while light
+ * land and roads become dark. Labels (dark text) become light.
+ */
+private val DarkTileFilter: ColorMatrixColorFilter by lazy {
+    val invert = ColorMatrix(floatArrayOf(
+        -1f,  0f,  0f, 0f, 255f,
+         0f, -1f,  0f, 0f, 255f,
+         0f,  0f, -1f, 0f, 255f,
+         0f,  0f,  0f, 1f,   0f,
+    ))
+    // Luminance-preserving hue rotation (same matrix as SVG feColorMatrix hueRotate) at 180°.
+    val cos = -1f
+    val sin = 0f
+    val hueRotate = ColorMatrix(floatArrayOf(
+        0.213f + cos * 0.787f - sin * 0.213f, 0.715f - cos * 0.715f - sin * 0.715f, 0.072f - cos * 0.072f + sin * 0.928f, 0f, 0f,
+        0.213f - cos * 0.213f + sin * 0.143f, 0.715f + cos * 0.285f + sin * 0.140f, 0.072f - cos * 0.072f - sin * 0.283f, 0f, 0f,
+        0.213f - cos * 0.213f - sin * 0.787f, 0.715f - cos * 0.715f + sin * 0.715f, 0.072f + cos * 0.928f + sin * 0.072f, 0f, 0f,
+        0f, 0f, 0f, 1f, 0f,
+    ))
+    invert.postConcat(hueRotate)
+    ColorMatrixColorFilter(invert)
+}
+
+private fun applyMapTheme(tiles: TilesOverlay, isDark: Boolean) {
+    if (isDark) {
+        tiles.setColorFilter(DarkTileFilter)
+        tiles.setLoadingBackgroundColor(AndroidColor.rgb(26, 26, 26))
+        tiles.setLoadingLineColor(AndroidColor.rgb(42, 42, 42))
+    } else {
+        tiles.setColorFilter(null)
+        // osmdroid defaults
+        tiles.setLoadingBackgroundColor(AndroidColor.rgb(216, 208, 208))
+        tiles.setLoadingLineColor(AndroidColor.rgb(200, 192, 192))
     }
 }
 
