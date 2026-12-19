@@ -6,6 +6,7 @@ All notable changes to PeakPing are documented in this file.
 
 ### Changed
 - Map: the map tiles now follow the app's dark theme (darkened while keeping water, parks and roads recognisable)
+- Development: upgraded Android Gradle Plugin to 9.5.1 and Gradle to 9.6.0
 - Development: release tags must now be exactly `v<versionName>` with a three-part version (e.g. `v1.9.0`), so F-Droid can find the matching GitHub APK for reproducible builds
 
 ---
